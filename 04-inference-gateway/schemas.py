@@ -14,3 +14,6 @@ class InferenceRequest(BaseModel):
 
 class InferenceResponse(BaseModel):
     text: str
+    input_tokens: int
+    output_tokens: int
+    stop_reason: str
