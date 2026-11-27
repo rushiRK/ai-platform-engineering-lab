@@ -1,4 +1,31 @@
 # AI Platform Engineering Lab — Current State
+- **Last reviewed:** November 27, 2026
+- **Repository:** `rushiRK/ai-platform-engineering-lab`
+
+## November 27, 2026 — P0 FastAPI Inference Gateway
+
+- **Active branch:** `feat/04-inference-gateway`
+- **Active module:** `04-inference-gateway/`
+- **Status:** Live Bedrock inference verified. Request correlation, latency logging, and upstream failure handling are pending.
+
+### Implemented
+
+- `POST /v1/inference` accepts a JSON request with one required `prompt` field. Validation rejects blank prompts, non-string values, unknown fields, and prompts longer than 8,000 characters. Valid prompts retain their original whitespace.
+- The FastAPI route accepts an injected generation function. The running application uses `BedrockProvider.generate`, and route tests supply a mock provider.
+- The Bedrock adapter calls `Converse` and returns generated text, input tokens, output tokens, and the stop reason.
+
+### Verification
+
+- **Live request:** A local `curl` request to `POST /v1/inference` returned `HTTP 200` with generated text, `input_tokens=8`, `output_tokens=29`, and `stop_reason="end_turn"`.
+- **Automated tests:** All six tests passed locally after the route and its tests were updated to use the token-usage response contract.
+- **Provider-call behavior:** A blank prompt returned `HTTP 422` with zero provider calls. A valid prompt reached the mock provider exactly once with its whitespace preserved.
+
+### Next checkpoint
+
+- Generate a gateway request ID at the HTTP boundary and return it in the `X-Request-ID` response header for both successful requests and validation failures.
+- Log the request ID, HTTP status, and elapsed time. Include provider-reported token usage when available.
+- Add and test HTTP error handling for upstream timeouts and provider failures.
+
 
 **Last reviewed:** November 16, 2026
 **Repository:** `rushiRK/ai-platform-engineering-lab`
@@ -122,26 +149,3 @@ The following preserves the historical Day 6 record. Its validation and limitati
 - CLI displays validated ticket content for the lab; production logging needs an explicit sensitive-data policy.
 
 
-## November 27, 2026 — P0 FastAPI Inference Gateway
-
-- **Active branch:** `feat/04-inference-gateway`
-- **Active module:** `04-inference-gateway/`
-- **Status:** Live Bedrock inference verified. Request correlation, latency logging, and upstream failure handling are pending.
-
-### Implemented
-
-- `POST /v1/inference` accepts a JSON request with one required `prompt` field. Validation rejects blank prompts, non-string values, unknown fields, and prompts longer than 8,000 characters. Valid prompts retain their original whitespace.
-- The FastAPI route accepts an injected generation function. The running application uses `BedrockProvider.generate`, and route tests supply a mock provider.
-- The Bedrock adapter calls `Converse` and returns generated text, input tokens, output tokens, and the stop reason.
-
-### Verification
-
-- **Live request:** A local `curl` request to `POST /v1/inference` returned `HTTP 200` with generated text, `input_tokens=8`, `output_tokens=29`, and `stop_reason="end_turn"`.
-- **Automated tests:** All six tests passed locally after the route and its tests were updated to use the token-usage response contract.
-- **Provider-call behavior:** A blank prompt returned `HTTP 422` with zero provider calls. A valid prompt reached the mock provider exactly once with its whitespace preserved.
-
-### Next checkpoint
-
-- Generate a gateway request ID at the HTTP boundary and return it in the `X-Request-ID` response header for both successful requests and validation failures.
-- Log the request ID, HTTP status, and elapsed time. Include provider-reported token usage when available.
-- Add and test HTTP error handling for upstream timeouts and provider failures.
