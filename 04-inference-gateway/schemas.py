@@ -11,3 +11,6 @@ class InferenceRequest(BaseModel):
         if not value.strip():
             raise ValueError("prompt must contain non-whitespace text")
         return value
+
+class InferenceResponse(BaseModel):
+    text: str
